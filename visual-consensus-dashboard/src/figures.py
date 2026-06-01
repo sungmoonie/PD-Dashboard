@@ -1900,15 +1900,15 @@ def make_proximity_map(tulip_id):
         idx = [i for i, g in enumerate(groups) if g == grp and i != hi]
         if not idx:
             continue
+        pt_labels = [_display_id(tids[i]) for i in idx]
         fig.add_trace(go.Scatter(
             x=coords[idx, 0], y=coords[idx, 1],
-            mode='markers+text',
+            mode='markers',
             marker=dict(size=10, color=color, opacity=0.6, symbol=sym,
                         line=dict(width=1, color='white')),
-            text=[_display_id(tids[i]) for i in idx],
-            textposition='top center', textfont=dict(size=8, color=color),
+            customdata=pt_labels,
             name=name,
-            hovertemplate='<b>%{text}</b><br>PC1: %{x:.2f}<br>PC2: %{y:.2f}<extra></extra>',
+            hovertemplate='<b>%{customdata}</b><br>PC1: %{x:.2f}<br>PC2: %{y:.2f}<extra></extra>',
         ))
 
     # ── Centroids ──
@@ -2619,12 +2619,14 @@ def make_tremor_power_bars(feature_df, group_stats_df, tulip_id):
         ), row=1, col=col_i)
 
         fig.add_hline(y=p_mean_plot, line_dash='dash', line_color='#e53e3e',
-                      annotation_text=f'PD avg ({p_mean:.5f})',
-                      annotation_font=dict(size=9, color='#e53e3e'),
+                      annotation_text=(
+                          f'<font color="#e53e3e">PD avg ({p_mean:.5f})</font><br>'
+                          f'<font color="#38a169">Healthy avg ({h_mean:.5f})</font>'
+                      ),
+                      annotation_position='top right',
+                      annotation_font=dict(size=9),
                       row=1, col=col_i)
         fig.add_hline(y=h_mean_plot, line_dash='dot', line_color='#38a169',
-                      annotation_text=f'Healthy avg ({h_mean:.5f})',
-                      annotation_font=dict(size=9, color='#38a169'),
                       row=1, col=col_i)
 
     fig.update_layout(
