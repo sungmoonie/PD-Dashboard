@@ -6,13 +6,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PADS_MATCHED_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 CONFIG_PATH="${PADS_MATCHED_DIR}/configs/tulip_ds.json"
 
-if ! command -v gdown >/dev/null 2>&1; then
-  echo "[ERROR] gdown not found. Install first: pip install gdown"
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "[ERROR] python3 not found."
   exit 1
 fi
 
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "[ERROR] python3 not found."
+if ! python3 -c "import gdown" >/dev/null 2>&1; then
+  echo "[ERROR] gdown Python package not found. Install first: pip install gdown"
+  exit 1
+fi
+
+if ! command -v curl >/dev/null 2>&1; then
+  echo "[ERROR] curl not found."
   exit 1
 fi
 
@@ -55,10 +60,13 @@ resolve_base_dir() {
 BASE_DIR="$(resolve_base_dir "${BASE_DIR_RAW}")"
 mkdir -p "${BASE_DIR}"
 FORCE_DOWNLOAD="${FORCE_DOWNLOAD:-0}"
+DOWNLOAD_SLEEP="${DOWNLOAD_SLEEP:-5}"
 
 echo "[INFO] config: ${CONFIG_PATH}"
 echo "[INFO] base_dir: ${BASE_DIR}"
 echo "[INFO] force_download: ${FORCE_DOWNLOAD}"
+echo "[INFO] download_sleep: ${DOWNLOAD_SLEEP}s (between tasks)"
+echo "[INFO] method: gdown folder list + curl file download (gdown --folder often fails in containers)"
 
 # Emit TSV rows: subject \t task \t url
 python3 - <<'PY' "${CONFIG_PATH}" | while IFS=$'\t' read -r subject task url; do
@@ -84,12 +92,56 @@ PY
 
   echo "[DOWNLOAD] ${subject} / ${task}"
   echo "           -> ${target_dir}"
-  if ! gdown --folder "${url}" -O "${target_dir}"; then
+  if ! python3 - <<'PY' "${url}" "${target_dir}"; then
+import subprocess
+import sys
+from pathlib import Path
+
+from gdown.download_folder import download_folder
+
+folder_url, target_dir = sys.argv[1], sys.argv[2]
+Path(target_dir).mkdir(parents=True, exist_ok=True)
+
+files = download_folder(
+    folder_url,
+    output=target_dir,
+    quiet=False,
+    skip_download=True,
+)
+if not files:
+    raise SystemExit(1)
+
+for item in files:
+    out = Path(target_dir) / Path(item.path).name
+    if out.is_file() and out.stat().st_size > 0:
+        print(f"[SKIP] {out.name} (already exists)")
+        continue
+
+    print(f"[FILE] {item.path}")
+    result = subprocess.run(
+        [
+            "curl",
+            "-fL",
+            "--retry",
+            "3",
+            "--retry-delay",
+            "5",
+            f"https://drive.google.com/uc?id={item.id}&export=download",
+            "-o",
+            str(out),
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        raise SystemExit(1)
+PY
     echo "[WARN] download failed: ${subject} / ${task}"
     echo "       url=${url}"
     echo "       continue to next task..."
     continue
   fi
+
+  sleep "${DOWNLOAD_SLEEP}"
 done
 
 echo "[DONE] All configured TULIP folders downloaded."
