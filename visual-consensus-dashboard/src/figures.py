@@ -2611,8 +2611,7 @@ def make_tremor_power_bars(feature_df, group_stats_df, tulip_id):
         fig.add_trace(go.Bar(
             x=['Left', 'Right'], y=[l_tp_plot, r_tp_plot],
             marker=dict(color=['#4299e1', '#fc8181']),
-            name='Patient' if col_i == 1 else None,
-            showlegend=(col_i == 1), legendgroup='patient',
+            showlegend=False,
             text=[f'{l_tp:.5f}', f'{r_tp:.5f}'],
             textposition='outside', textfont=dict(size=9),
             hovertemplate='%{x}: %{y:.6f}<extra></extra>',
@@ -2638,13 +2637,33 @@ def make_tremor_power_bars(feature_df, group_stats_df, tulip_id):
             showarrow=False, font=dict(size=9, color='#38a169'),
         )
 
+        y_values = np.array([l_tp_plot, r_tp_plot, h_mean_plot, p_mean_plot])
+        y_log_min = np.floor(np.log10(y_values.min())) - 0.2
+        y_log_max = np.ceil(np.log10(y_values.max())) + 0.25
+        tick_powers = np.arange(np.floor(y_log_min), np.ceil(y_log_max) + 1)
+        tick_vals = 10 ** tick_powers
+        tick_text = [
+            f'1e{int(power)}' if power < -4 else f'{10 ** power:g}'
+            for power in tick_powers
+        ]
+
+        fig.update_yaxes(
+            type='log',
+            range=[y_log_min, y_log_max],
+            tickmode='array',
+            tickvals=tick_vals,
+            ticktext=tick_text,
+            gridcolor='#edf2f7',
+            row=1,
+            col=col_i,
+        )
+
     fig.update_layout(
         title=dict(text=f'Tremor Power (4-12Hz) — Aligned Tasks L/R ({_display_id(tulip_id)})',
                    font=dict(size=14)),
-        legend=dict(orientation='h', y=-0.15),
+        showlegend=False,
     )
-    fig.update_yaxes(title_text='Tremor Power', type='log', gridcolor='#edf2f7', row=1, col=1)
-    fig.update_yaxes(type='log', gridcolor='#edf2f7', row=1, col=2)
+    fig.update_yaxes(title_text='Tremor Power', row=1, col=1)
     return _apply_defaults(fig, height=400)
 
 
