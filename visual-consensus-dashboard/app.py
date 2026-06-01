@@ -80,6 +80,11 @@ R2_VIDEO_CATALOG = {
         'toe_right': 'TULIP_008_18. Toe_tapping_right',
         'resting': 'TULIP_008_26. Resting & hand tremor',
     },
+    'TULIP_005': {
+        'toe_left': 'TULIP_005_17. Toe_tapping_left',
+        'toe_right': 'TULIP_005_18. Toe_tapping_right',
+        'resting': 'TULIP_005_26. Resting & hand tremor',
+    },
 }
 
 VIDEO_TYPE_LABELS = {
