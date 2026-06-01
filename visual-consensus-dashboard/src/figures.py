@@ -2619,15 +2619,24 @@ def make_tremor_power_bars(feature_df, group_stats_df, tulip_id):
         ), row=1, col=col_i)
 
         fig.add_hline(y=p_mean_plot, line_dash='dash', line_color='#e53e3e',
-                      annotation_text=(
-                          f'<font color="#e53e3e">PD avg ({p_mean:.5f})</font><br>'
-                          f'<font color="#38a169">Healthy avg ({h_mean:.5f})</font>'
-                      ),
-                      annotation_position='top right',
-                      annotation_font=dict(size=9),
                       row=1, col=col_i)
         fig.add_hline(y=h_mean_plot, line_dash='dot', line_color='#38a169',
                       row=1, col=col_i)
+
+        # Stacked reference labels in the top-right of each subplot so the
+        # PD/Healthy text never overlaps regardless of how close the lines are.
+        xref = 'x domain' if col_i == 1 else f'x{col_i} domain'
+        yref = 'y domain' if col_i == 1 else f'y{col_i} domain'
+        fig.add_annotation(
+            text=f'PD avg ({p_mean:.5f})', xref=xref, yref=yref,
+            x=1, y=1, xanchor='right', yanchor='top',
+            showarrow=False, font=dict(size=9, color='#e53e3e'),
+        )
+        fig.add_annotation(
+            text=f'Healthy avg ({h_mean:.5f})', xref=xref, yref=yref,
+            x=1, y=1, xanchor='right', yanchor='top', yshift=-12,
+            showarrow=False, font=dict(size=9, color='#38a169'),
+        )
 
     fig.update_layout(
         title=dict(text=f'Tremor Power (4-12Hz) — Aligned Tasks L/R ({_display_id(tulip_id)})',
