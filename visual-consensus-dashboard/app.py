@@ -803,7 +803,12 @@ def _build_clinician_comparison(tulip_id, user_scores):
     aligned_indices = [idx for _, indices in UPDRS_TASK_GROUPS for idx in indices]
     aligned_names = [UPDRS_ITEMS[i] for i in aligned_indices]
 
+    # Exclude non-numeric items from comparison table
+    non_numeric_items = {'Dyskinesias', 'wholistic_decision'}
+
     for name in aligned_names:
+        if name in non_numeric_items:
+            continue
         if name not in user_scores:
             continue
 
