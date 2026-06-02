@@ -8,3 +8,12 @@ pd_dashboard_dev_spec.md
 7. Finger_tapping_left
 8. FInger_tapping_right
 visual-consensus-dashboard/assets/videos
+
+# Joint CSV files (not used by dashboard, ~258MB)
+*_joint.csv
+
+# Non-runtime directories
+DB/
+pads_matched/scripts/
+pads_matched/configs/
+visual-consensus-dashboard/src/tulip_source/
