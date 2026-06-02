@@ -12,8 +12,13 @@ visual-consensus-dashboard/assets/videos
 # Joint CSV files (not used by dashboard, ~258MB)
 *_joint.csv
 
-# Non-runtime directories
-DB/
-pads_matched/scripts/
-pads_matched/configs/
-visual-consensus-dashboard/src/tulip_source/
+# videos_feature for patients without R2 videos (~216MB)
+pads_matched/by_tulip/TULIP_002/videos_feature/
+pads_matched/by_tulip/TULIP_006/videos_feature/
+pads_matched/by_tulip/TULIP_007/videos_feature/
+pads_matched/by_tulip/TULIP_010/videos_feature/
+pads_matched/by_tulip/TULIP_011/videos_feature/
+pads_matched/by_tulip/TULIP_012/videos_feature/
+pads_matched/by_tulip/TULIP_013/videos_feature/
+pads_matched/by_tulip/TULIP_014/videos_feature/
+pads_matched/by_tulip/TULIP_015/videos_feature/
