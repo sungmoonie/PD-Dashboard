@@ -661,9 +661,39 @@ body {
 }
 
 .updrs-dropdown {
-    width: 70px !important;
+    width: 80px !important;
     font-size: 11px !important;
     flex-shrink: 0;
+}
+
+.updrs-dropdown .Select-value-label,
+.updrs-dropdown .Select-placeholder {
+    font-size: 11px !important;
+}
+
+.updrs-dropdown .Select-value {
+    font-weight: 600 !important;
+    color: #2b6cb0 !important;
+}
+
+.updrs-radio {
+    display: flex !important;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.updrs-radio label {
+    display: flex !important;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4a5568;
+    cursor: pointer;
+}
+
+.updrs-radio input[type="radio"] {
+    accent-color: #805ad5;
 }
 
 /* ===== Clinician Comparison Table ===== */

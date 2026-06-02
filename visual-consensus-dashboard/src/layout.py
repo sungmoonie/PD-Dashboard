@@ -61,18 +61,16 @@ def _updrs_input(idx):
     """Create the appropriate input for a UPDRS item."""
     name = UPDRS_ITEMS[idx]
     if name == 'Dyskinesias':
-        return dcc.Dropdown(
+        return dcc.RadioItems(
             id={'type': 'updrs-score', 'index': idx},
-            options=[{'label': 'No', 'value': 'No'}, {'label': 'Yes', 'value': 'Yes'}],
-            value=None, clearable=True, className='updrs-dropdown',
-            placeholder='—',
+            options=[{'label': 'Yes', 'value': 'Yes'}, {'label': 'No', 'value': 'No'}],
+            value=None, className='updrs-radio', inline=True,
         )
     elif name == 'wholistic_decision':
-        return dcc.Dropdown(
+        return dcc.RadioItems(
             id={'type': 'updrs-score', 'index': idx},
-            options=[{'label': 'PD', 'value': 'PD'}, {'label': 'HT', 'value': 'HT'}],
-            value=None, clearable=True, className='updrs-dropdown',
-            placeholder='—',
+            options=[{'label': 'PD', 'value': 'PD'}, {'label': 'Healthy', 'value': 'HT'}],
+            value=None, className='updrs-radio', inline=True,
         )
     elif name == 'Hoehn and Yahr Stage':
         return dcc.Input(
