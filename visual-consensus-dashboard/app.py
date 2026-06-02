@@ -763,10 +763,14 @@ def save_or_reset_decision(save_clicks, reset_clicks, updrs_values,
 
     if triggered == 'save-decision-btn' and save_clicks:
         # Collect user's scores (skip None)
+        # ALL pattern returns values sorted by component index (7,8,21,...,29)
+        aligned_indices = sorted(
+            idx for _, indices in UPDRS_TASK_GROUPS for idx in indices
+        )
         user_scores = {}
         for i, val in enumerate(updrs_values):
             if val is not None:
-                user_scores[UPDRS_ITEMS[i]] = val
+                user_scores[UPDRS_ITEMS[aligned_indices[i]]] = val
 
         if not user_scores:
             return store, html.Span('최소 1개 항목을 평가해주세요',
