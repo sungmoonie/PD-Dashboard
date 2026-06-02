@@ -666,8 +666,12 @@ def update_video_type_options(tulip_id, active_tab):
     Input('patient-dropdown', 'value'),
     Input('video-type-dropdown', 'value'),
     Input('video-camera-dropdown', 'value'),
+    Input('main-tabs', 'value'),
 )
-def update_video(tulip_id, video_type, camera):
+def update_video(tulip_id, video_type, camera, active_tab):
+    if active_tab != 'tab-video':
+        raise dash.exceptions.PreventUpdate
+
     # Fallback: if video_type is None, use first available type from R2 catalog
     if not video_type and tulip_id and tulip_id in R2_VIDEO_CATALOG:
         catalog = R2_VIDEO_CATALOG[tulip_id]
@@ -712,15 +716,8 @@ def update_video(tulip_id, video_type, camera):
     counterpart_df = None
 
     if primary_df is None or primary_df.empty:
-        player_with_note = html.Div([
-            player,
-            html.P(
-                '선택한 task/camera에 대한 분석 데이터(videos_feature CSV)가 없습니다.',
-                style={'color': '#718096', 'padding': '10px 0', 'fontSize': '13px'},
-            ),
-        ])
         return (
-            player_with_note,
+            player,
             _empty_fig('feature 데이터 없음'),
             _empty_fig('feature 데이터 없음'),
             _empty_fig('feature 데이터 없음'),
