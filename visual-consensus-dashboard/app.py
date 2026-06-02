@@ -668,6 +668,11 @@ def update_video_type_options(tulip_id, active_tab):
     Input('video-camera-dropdown', 'value'),
 )
 def update_video(tulip_id, video_type, camera):
+    # Fallback: if video_type is None, use first available type from R2 catalog
+    if not video_type and tulip_id and tulip_id in R2_VIDEO_CATALOG:
+        catalog = R2_VIDEO_CATALOG[tulip_id]
+        video_type = next(iter(catalog), None)
+
     if video_type == 'resting':
         left_label, right_label = 'L Tremor Peaks', 'R Tremor Peaks'
         lcv_label, rcv_label = 'L Peak Interval CV', 'R Peak Interval CV'
@@ -692,6 +697,8 @@ def update_video(tulip_id, video_type, camera):
     player = html.Div([
         html.Video(
             src=video_url, controls=True, autoPlay=False,
+            preload='metadata',
+            className='video-player',
             style={'width': '100%', 'borderRadius': '8px', 'background': '#1a202c'},
         ),
         html.A('🔍 영상 크게 보기', href=video_url, target='_blank',
