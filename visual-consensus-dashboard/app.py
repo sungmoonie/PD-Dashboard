@@ -634,9 +634,12 @@ def update_summary(tulip_id):
     Output('video-type-dropdown', 'options'),
     Output('video-type-dropdown', 'value'),
     Input('patient-dropdown', 'value'),
+    Input('main-tabs', 'value'),
 )
-def update_video_type_options(tulip_id):
+def update_video_type_options(tulip_id, active_tab):
     """Update available video types based on patient's R2 catalog."""
+    if active_tab != 'tab-video':
+        raise dash.exceptions.PreventUpdate
     if not tulip_id or tulip_id not in R2_VIDEO_CATALOG:
         return [], None
     catalog = R2_VIDEO_CATALOG[tulip_id]
