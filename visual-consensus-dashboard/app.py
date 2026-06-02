@@ -702,12 +702,15 @@ def update_video(tulip_id, video_type, camera):
     counterpart_df = None
 
     if primary_df is None or primary_df.empty:
-        msg = html.P(
-            '선택한 task/camera에 대한 videos_feature CSV가 없습니다.',
-            style={'color': '#718096', 'padding': '20px'},
-        )
+        player_with_note = html.Div([
+            player,
+            html.P(
+                '선택한 task/camera에 대한 분석 데이터(videos_feature CSV)가 없습니다.',
+                style={'color': '#718096', 'padding': '10px 0', 'fontSize': '13px'},
+            ),
+        ])
         return (
-            msg,
+            player_with_note,
             _empty_fig('feature 데이터 없음'),
             _empty_fig('feature 데이터 없음'),
             _empty_fig('feature 데이터 없음'),
