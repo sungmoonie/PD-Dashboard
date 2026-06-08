@@ -1,0 +1,52 @@
+# PD-Dashboard — local / team reproduction
+#
+#   docker compose up          # start dashboard
+#   docker compose --profile ingest run --rm ingest   # rebuild DB
+#   make help                  # all commands
+
+name: pd-dashboard
+
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pd-dashboard:1.0.0
+    container_name: pd-dashboard
+    ports:
+      - "${DASH_PORT:-8050}:8050"
+    environment:
+      DASH_HOST: "0.0.0.0"
+      DASH_PORT: "8050"
+      DASH_DEBUG: "${DASH_DEBUG:-false}"
+    volumes:
+      # Clinical data (read-only mounts — update on host, restart container)
+      - ./pads_matched:/app/pads_matched:ro
+      - ./labels_csv_files:/app/labels_csv_files:ro
+      - ./visual-consensus-dashboard/data:/app/visual-consensus-dashboard/data:ro
+      # DB storage (optional, for future DB-backed mode / ingest profile)
+      - pd-db-storage:/app/DB/storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/app/docker/verify_runtime.sh", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  ingest:
+    profiles: ["ingest"]
+    image: pd-dashboard:1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pd-dashboard-ingest
+    entrypoint: ["/app/docker/entrypoint.sh", "ingest"]
+    volumes:
+      - ./pads_matched:/app/pads_matched:ro
+      - ./labels_csv_files:/app/labels_csv_files:ro
+      - pd-db-storage:/app/DB/storage
+
+volumes:
+  pd-db-storage:
+    name: pd-dashboard-db-storage

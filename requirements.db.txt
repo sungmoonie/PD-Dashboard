@@ -1,0 +1,3 @@
+# DB ingestion only (optional: docker compose --profile ingest)
+-r requirements.txt
+duckdb==1.2.2

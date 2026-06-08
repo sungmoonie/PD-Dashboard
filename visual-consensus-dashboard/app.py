@@ -903,4 +903,7 @@ def export_json(n_clicks, store):
 # ══════════════════════════════════════════════════════════════
 
 if __name__ == '__main__':
-    app.run(debug=True, dev_tools_hot_reload=False, port=8050)
+    _debug = os.environ.get('DASH_DEBUG', 'false').lower() in ('1', 'true', 'yes')
+    _host = os.environ.get('DASH_HOST', '127.0.0.1')
+    _port = int(os.environ.get('DASH_PORT', '8050'))
+    app.run(debug=_debug, dev_tools_hot_reload=False, host=_host, port=_port)
