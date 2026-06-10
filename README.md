@@ -65,64 +65,154 @@
 
 ### Live Demo
 
-배포된 대시보드는 아래에서 바로 확인할 수 있습니다:
+배포된 대시보드: **https://pd-dashboard-ten.vercel.app**
 
-**https://pd-dashboard-ten.vercel.app**
+로컬·팀 재현은 **Docker 빌드(권장)** 또는 Python venv 중 선택하세요.
 
-로컬에서 실행하려면 아래 단계를 따르세요.
+---
 
-### 요구 사항
+### A. Docker로 빌드 & 실행 (재현용, 권장)
 
-- **Python 3.9 이상** (Python 버전 확인: `python3 --version`)
-- pip (Python 패키지 관리자)
-- 저장소에 포함된 `pads_matched/`, `labels_csv_files/`, `visual-consensus-dashboard/data/` 데이터 파일
+동일한 Python/패키지 환경을 이미지로 고정합니다. `conda base`가 아닌 **`pd-dashboard` 전용 env** (`environment.yml`) 기준입니다.
 
-### Step 1. 저장소 클론
+#### 사전 요구사항
+
+| 항목 | 확인 방법 |
+|------|-----------|
+| Docker Engine 24+ | `docker --version` |
+| Docker Compose v2 | `docker compose version` |
+| 저장소 데이터 | `pads_matched/`, `labels_csv_files/`, `visual-consensus-dashboard/data/` 존재 |
+
+#### Step 1. 클론
 
 ```bash
 git clone https://github.com/sungmoonie/PD-Dashboard.git
 cd PD-Dashboard
 ```
 
-### Step 2. 가상환경 생성 (권장)
-
-프로젝트별 패키지 충돌을 방지하기 위해 가상환경 사용을 권장합니다.
+#### Step 2. 환경 변수 (선택)
 
 ```bash
-# 가상환경 생성
+cp .env.example .env
+# 기본 포트 8050. 변경 시 .env 에서 DASH_PORT=8051 등 설정
+```
+
+#### Step 3. 이미지 빌드
+
+```bash
+# 방법 1 — Makefile (권장)
+make build
+
+# 방법 2 — docker compose 직접
+docker compose build
+```
+
+첫 빌드는 micromamba로 `environment.yml` 환경을 생성하므로 **5~15분** 걸릴 수 있습니다.  
+성공 시 이미지 태그: `pd-dashboard:1.0.0`
+
+#### Step 4. 컨테이너 실행
+
+```bash
+make up
+# 또는: docker compose up -d
+```
+
+브라우저에서 **http://localhost:8050** 접속.
+
+#### Step 5. 동작 확인
+
+```bash
+make verify
+```
+
+데이터 마운트 + HTTP 헬스체크가 통과하면 정상입니다.
+
+#### 자주 쓰는 명령
+
+| 명령 | 설명 |
+|------|------|
+| `make build` | Docker 이미지 빌드 |
+| `make up` | 빌드 후 백그라운드 실행 |
+| `make down` | 컨테이너 중지 |
+| `make logs` | 로그 실시간 확인 |
+| `make restart` | 컨테이너 재시작 |
+| `make shell` | 실행 중 컨테이너 쉘 접속 |
+| `make verify` | 데이터 + HTTP 헬스체크 |
+| `make ingest` | DB ingestion 파이프라인 (선택) |
+| `make clean` | 컨테이너·로컬 이미지·volume 제거 |
+
+#### 코드/환경 변경 후 재빌드
+
+```bash
+# environment.yml 또는 Dockerfile 수정 후
+make build
+make up
+
+# 앱 코드만 변경 시 (requirements 동일)
+docker compose up -d --build
+```
+
+#### DB ingestion (선택)
+
+대시보드는 CSV/JSON을 직접 읽습니다. SQLite/DuckDB 적재가 필요할 때만:
+
+```bash
+make ingest
+```
+
+#### Docker 관련 파일
+
+| 파일 | 용도 |
+|------|------|
+| `Dockerfile` | micromamba + `pd-dashboard` env 이미지 |
+| `docker-compose.yml` | dashboard 서비스 + ingest profile |
+| `environment.yml` | conda 환경 스펙 (빌드 시 사용) |
+| `requirements.txt` | pip runtime pinned |
+| `requirements.lock.txt` | dashboard env 전체 lock |
+| `.dockerignore` | 이미지에서 대용량 데이터 제외 |
+| `docs/RUNBOOK.md` | 상세 운영 가이드 |
+
+---
+
+### B. Python venv로 실행 (가벼운 로컬 개발)
+
+#### 요구 사항
+
+- **Python 3.10** 권장 (`python3 --version`)
+- pip
+- 저장소 데이터 폴더 (`pads_matched/`, `labels_csv_files/`, `visual-consensus-dashboard/data/`)
+
+#### Step 1~4
+
+```bash
+git clone https://github.com/sungmoonie/PD-Dashboard.git
+cd PD-Dashboard
+
 python3 -m venv venv
+source venv/bin/activate          # Windows: .\venv\Scripts\Activate.ps1
 
-# 가상환경 활성화
-# macOS / Linux:
-source venv/bin/activate
-
-# Windows (PowerShell):
-.\venv\Scripts\Activate.ps1
-
-# Windows (CMD):
-.\venv\Scripts\activate.bat
-```
-
-> 활성화되면 터미널 앞에 `(venv)`가 표시됩니다.
-
-### Step 3. 패키지 설치
-
-```bash
 pip install -r requirements.txt
-```
 
-### Step 4. 대시보드 실행
-
-```bash
 cd visual-consensus-dashboard
 python3 app.py
 ```
 
-실행에 성공하면 아래와 같은 메시지가 출력됩니다:
+성공 시:
 
 ```
 Dash is running on http://127.0.0.1:8050/
 ```
+
+#### conda 환경 (로컬 재현)
+
+```bash
+conda env create -f environment.yml
+conda activate pd-dashboard
+cd visual-consensus-dashboard
+DASH_HOST=0.0.0.0 python app.py
+```
+
+Lock 갱신: `make lock` (`dashboard` conda env 필요)
 
 ### Vercel 배포
 
@@ -136,10 +226,13 @@ Vercel에서는 `vercel.json`이 모든 요청을 Dash 앱의 Python serverless 
 
 | 증상 | 원인 | 해결 방법 |
 |------|------|----------|
-| `command not found: python` | macOS/Linux에서는 `python3`이 기본 | `python` 대신 `python3` 사용 |
-| `Address already in use (Port 8050)` | 이전 실행이 아직 종료되지 않음 | `lsof -i :8050`으로 PID 확인 후 `kill <PID>` |
-| `ModuleNotFoundError` | 패키지 미설치 또는 가상환경 미활성화 | `pip install -r requirements.txt` 재실행, 가상환경 활성화 확인 |
-| `FileNotFoundError` for `pads_matched` or `labels_csv_files` | 앱 실행 위치가 잘못되었거나 데이터 폴더가 없음 | 저장소 루트에 데이터 폴더가 있는지 확인 후 `visual-consensus-dashboard/`에서 실행 |
+| `docker: command not found` | Docker 미설치 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 후 재시도 |
+| `make build` 실패 (micromamba) | 네트워크/채널 문제 | `docker compose build --no-cache` 재시도 |
+| `[verify] MISSING: TULIP mapping` | 데이터 volume 미마운트 | repo 루트에서 실행, `pads_matched/by_tulip/` 존재 확인 |
+| `Address already in use (Port 8050)` | 포트 점유 | `.env`에 `DASH_PORT=8051` 설정 후 `make up` |
+| `command not found: python` | macOS/Linux 기본 | `python3` 사용 |
+| `ModuleNotFoundError` (venv) | 패키지 미설치 | `pip install -r requirements.txt`, venv 활성화 확인 |
+| `FileNotFoundError` (pads_matched) | 데이터 없음 | clone 후 데이터 폴더 확인, Docker는 repo 루트에서 `make up` |
 
 ---
 
@@ -148,8 +241,17 @@ Vercel에서는 `vercel.json`이 모든 요청을 Dash 앱의 Python serverless 
 ```
 PD-Dashboard/
 ├── README.md
-├── requirements.txt                 ← 대시보드 실행용 Python 패키지
+├── Dockerfile                       ← Docker 이미지 빌드 (micromamba + pd-dashboard env)
+├── docker-compose.yml               ← dashboard / ingest 서비스
+├── Makefile                         ← make build, make up, make verify ...
+├── environment.yml                  ← conda 환경 스펙 (Docker 빌드 + 로컬 재현)
+├── requirements.txt                 ← 대시보드 runtime (pinned)
+├── requirements.lock.txt            ← dashboard env pip freeze
+├── docs/RUNBOOK.md                  ← Docker 빌드·운영 상세 가이드
 ├── vercel.json                      ← Vercel 라우팅 및 Python runtime 설정
+├── docker/
+│   ├── entrypoint.sh                ← dashboard / ingest / verify 진입점
+│   └── verify_runtime.sh            ← 데이터·헬스체크
 │
 ├── visual-consensus-dashboard/
 │   ├── app.py                       ← Dash 앱 실행 + callback 정의

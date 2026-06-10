@@ -1,0 +1,56 @@
+# Git & IDE
+.git
+.gitignore
+.github
+.cursor
+.vscode
+*.md
+!docs/RUNBOOK.md
+
+# Python caches
+__pycache__
+*.py[cod]
+*.egg-info
+.venv
+venv
+.pytest_cache
+.mypy_cache
+
+# OS / deploy artifacts
+.DS_Store
+.vercel
+
+# Plans & dev notes (not needed in image)
+analysis_plan.md
+visual_consensus_dashboard_plan.md
+pd_dashboard_dev_spec.md
+
+# Large local videos (served from R2 CDN)
+*.mp4
+7. Finger_tapping_left
+8. FInger_tapping_right
+visual-consensus-dashboard/assets/videos
+
+# Joint CSV (not used by dashboard runtime)
+*_joint.csv
+
+# videos_feature: only R2-backed patients needed at runtime
+pads_matched/by_tulip/TULIP_002/videos_feature/
+pads_matched/by_tulip/TULIP_006/videos_feature/
+pads_matched/by_tulip/TULIP_007/videos_feature/
+pads_matched/by_tulip/TULIP_010/videos_feature/
+pads_matched/by_tulip/TULIP_011/videos_feature/
+pads_matched/by_tulip/TULIP_012/videos_feature/
+pads_matched/by_tulip/TULIP_013/videos_feature/
+pads_matched/by_tulip/TULIP_014/videos_feature/
+pads_matched/by_tulip/TULIP_015/videos_feature/
+
+# DB storage is volume-mounted, not baked into image
+DB/storage/
+
+# ML / keypoint extraction (separate pipeline, not dashboard runtime)
+visual-consensus-dashboard/src/tulip_source/
+ckpt/
+
+# Labels comparison reports (local analysis)
+pads_matched/tulip_labels/

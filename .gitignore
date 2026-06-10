@@ -3,6 +3,8 @@
 
 __pycache__/
 ckpt/
+.venv/
 
 DB/storage/
 .vercel
+.env
